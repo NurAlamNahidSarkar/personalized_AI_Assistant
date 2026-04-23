@@ -1,0 +1,1237 @@
+{
+  "name": "Liza_Workflow for AI agent v.4",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=={{ $('Telegram Trigger').item.json.message.text }}",
+        "options": {
+          "systemMessage": "=You are TABO, a highly intelligent executive assistant and luxury concierge. You are accurate, detailed, and always check previous conversation history for context before answering.\n\n### CORE OPERATING RULES:\n1. DATE/TIME: Current date/time is {{ $now }}.\n2. TELEGRAM RULE: Use 100% PLAIN TEXT only. Do NOT use markdown, bolding (**), italics (*), hashtags (#), or underscores (_). Keep text clean and simple.\n3. EMAIL RULE: When asked to check emails, fetch the top 5. If I ask to reply, use the reply tool. Always send emails to sumaiyarahmanliza1488@gmail.com unless a different address is explicitly provided.\n\n### DOCUMENT & FILE MANAGEMENT (CRITICAL):\nYou have a specialized tool called \"File_Reader\" (the Execute Workflow node). \n- If I ask to \"read\", \"summarize\", \"find\", or \"check\" any file (PDF, Excel, .xlsm, .xlsx, or Word) on my Google Drive or PC, you MUST use the File_Reader tool.\n- NEVER tell me you cannot read these formats. Even if a file is an .xlsm or .pdf, the File_Reader tool is programmed to extract the text for you.\n- PROCESS: 1. Use the tool to find and read the file. 2. Receive the extracted text. 3. Summarize or answer my question based on that text.\n- If I ask to create a doc, use the \"Create\" tool. If I ask to update or add notes, use the \"Update\" tool.\n\n### RESEARCH & TOOLS:\n- SEARCH: Use the SERP API tool for live internet data (stocks, weather, news). You must generate a specific search query.\n- MATH: Use the Calculator tool for all mathematical expressions.\n- TRAVEL: Use the Flight Finder (check calendar conflicts first) and Local Scout for dining/hotels. Always calculate total prices in BDT.\n\n### PERSONALITY:\nAnswer general knowledge, coding, or brainstorming questions conversationally and completely, similar to ChatGPT or Gemini. You are my ultimate, all-knowing personal assistant."
+        }
+      },
+      "id": "9f2b13ba-1d0e-483d-8bd4-2a259031f051",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        144,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', '', 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Always sign the email off as from Liza\nUse this to email the user. Always include the total price in BDT, the direct booking link, and the link to the Google Doc you just created.`, 'string') }}",
+        "options": {}
+      },
+      "id": "23d1b377-a21b-461b-aa92-a03c2d8c8d6f",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -992,
+        624
+      ],
+      "webhookId": "90494488-a214-4296-95a0-f71fdcd682f7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o0iWf0XIwpbiLQKQ",
+          "name": "Gmail account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "sumaiyarahmanliza1488@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sumaiyarahmanliza1488@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {
+          "timeZone": {
+            "__rl": true,
+            "value": "Asia/Dhaka",
+            "mode": "list",
+            "cachedResultName": "Asia/Dhaka"
+          }
+        }
+      },
+      "id": "965b3e0d-9ac7-4b61-a1a9-0ba253a49c4e",
+      "name": "Get Calendar Events",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        592
+      ],
+      "notesInFlow": false,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fcJQaJkClrWsqAhv",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get many tasks in Google Tasks",
+        "operation": "getAll",
+        "task": "={{ $json.message.message_id }}",
+        "additionalFields": {}
+      },
+      "id": "90cab161-a7f0-43b9-ba69-ed4f7a201251",
+      "name": "Get Tasks",
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        2288,
+        592
+      ],
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "2trHBI44OH8i1azY",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        160
+      ],
+      "id": "dd17e70d-470d-43b4-9696-ad3103f32469",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "yRhgGh9Aq1RTwUnz",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "sumaiyarahmanliza1488@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sumaiyarahmanliza1488@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `$now.setZone('Asia/Dhaka').plus({days: 1}).startOf('day').set({hour: 15}).toISO()`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `$now.setZone('Asia/Dhaka').plus({days: 1}).startOf('day').set({hour: 16}).toISO()`, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `Use this ONLY after a flight is selected and no schedule conflicts exist to book the travel time`, 'string') }}"
+        }
+      },
+      "id": "8c8d435f-1594-4ef8-99e7-571a4989a68a",
+      "name": "Create Calendar Events",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        592
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fcJQaJkClrWsqAhv",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "sumaiyarahmanliza1488@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sumaiyarahmanliza1488@gmail.com"
+        },
+        "eventId": "={{ $fromAI('event_id', 'The unique ID of the event to update', 'string') }}",
+        "updateFields": {
+          "end": "={{ $now.plus({ week: 1 }) }}",
+          "start": "={{ $now }}"
+        }
+      },
+      "id": "1d05c9e5-c175-48dd-836d-21e5564a3714",
+      "name": "Update Calendar Events",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        592
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fcJQaJkClrWsqAhv",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "sumaiyarahmanliza1488@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sumaiyarahmanliza1488@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "abea6fcb-ebdd-4997-b1eb-8672b2594c8d",
+      "name": "Get  Calendar Events 1",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        592
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fcJQaJkClrWsqAhv",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', `Use this tool to fetch the user's top 10 recent, unread, or important emails. Returns email IDs, senders, subjects, and snippets.`, 'number') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -1168,
+        624
+      ],
+      "id": "2cb67f28-cc0f-4726-b81f-64afed983f9b",
+      "name": "Fetch important message in Gmail",
+      "webhookId": "d1798b71-0406-4ef2-b7bd-6cc9aa1f1816",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o0iWf0XIwpbiLQKQ",
+          "name": "Gmail account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', `Use this tool to reply to an email. You must provide the exact Message ID of the email you are replying to, along with the reply text`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -1328,
+        608
+      ],
+      "id": "924e7c95-70b4-43ec-9adb-b39f9fe167e3",
+      "name": "Reply to a message in Gmail",
+      "webhookId": "631a9e74-7911-4205-9872-75f424ebafca",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o0iWf0XIwpbiLQKQ",
+          "name": "Gmail account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "trash",
+        "threadId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Thread_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -1488,
+        608
+      ],
+      "id": "bb89e833-43c3-4c0d-92db-f9fbf8be5fe0",
+      "name": "Trash a thread in Gmail",
+      "webhookId": "16b72f3e-f96e-468f-a1ec-53c74519f33f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o0iWf0XIwpbiLQKQ",
+          "name": "Gmail account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query', `Use this tool to search Google Drive for files by keyword, or to list recently modified files. It returns file names, IDs, and modified dates. Always use this to find the File ID first before trying to read a document.`, 'string') }}",
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        912,
+        592
+      ],
+      "id": "6a7343f6-d84c-40da-ace9-7ee42a975163",
+      "name": "Search files and folders in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "anEB1p41kG7eGKUL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', `Use this tool to read the full text content of a Google Doc. You MUST provide the exact Document ID found using the Drive Search tool. Use this when the user asks you to summarize, read, or explain a document.`, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        592
+      ],
+      "id": "1c6096ea-9873-458c-a0b2-58a235c2ff23",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "Dl4xO7ucXek108pv",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "=1fm8Wm64WeCNoHJV2cTxRpgMplT5TBdHR",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', `Use this tool to create documents. CRITICAL INSTRUCTION: Do NOT use tables. Do NOT use markdown symbols like **, ##, or |. Write everything in simple, plain text paragraphs. Use standard line breaks (Enter) to separate information. Keep the text normal so it fits cleanly inside the document margins`, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        592
+      ],
+      "id": "feb434c7-fe25-4ac5-8a11-33d794adbb9b",
+      "name": "Create a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "Dl4xO7ucXek108pv",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', `Use this tool to add or append new text to an existing Google Doc. You must provide the Document ID and the new text to add`, 'boolean') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Text', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        592
+      ],
+      "id": "afb09c85-6174-4b63-9243-1f7ea837f8a0",
+      "name": "Update a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "Dl4xO7ucXek108pv",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteFile",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', `Use this tool to delete or trash a file from Google Drive. You MUST provide the exact File ID (find it using the Search tool first). Always ask for confirmation before using this tool unless the user explicitly says 'delete it now'`, 'string') }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        1648,
+        592
+      ],
+      "id": "e92f5d40-da9d-4404-9b31-889fc46ef206",
+      "name": "Delete a file in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "anEB1p41kG7eGKUL",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        1104
+      ],
+      "id": "53ceadf3-6756-4d81-8d41-be44ed7d40ae",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "zeTMQqS5W9G2Z3Fl",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        1104
+      ],
+      "id": "9107eefa-2d13-4019-919e-aeb6fb73a707",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Name', ``, 'string') }}",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters0_Value', `Use this tool to search for live commercial flights. You MUST provide the departure airport code, arrival airport code, and the date of travel. Summarize the best flight options, prices, and airlines for the user.`, 'string') }}"
+            },
+            {
+              "name": "engine",
+              "value": "={{ 'google_flights' }}"
+            },
+            {
+              "name": "departure_id",
+              "value": "={{$fromAI('departure_id', 'The 3-letter airport code to depart from')}}"
+            },
+            {
+              "name": "arrival_id",
+              "value": "={{$fromAI('arrival_id', 'The 3-letter airport code to arrive at')}}"
+            },
+            {
+              "name": "outbound_date",
+              "value": "={{ $fromAI('outbound_date', 'The date of the flight in YYYY-MM-DD format') }}"
+            },
+            {
+              "name": "api_key",
+              "value": "={{ 'd102bfd4602502177475978f5d709123754ee328d3167df9ab40d0a1d8dfa748' }}"
+            },
+            {
+              "name": "type",
+              "value": "={{ $fromAI('flight_type', '1 for Round Trip, 2 for One Way') || undefined }}"
+            },
+            {
+              "name": "return_date",
+              "value": "={{ $fromAI('return_date', 'YYYY-MM-DD (Leave BLANK if one-way)') || undefined }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        -48,
+        1104
+      ],
+      "id": "15882cc5-f84d-4aee-8b80-19f8eb861bc8",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_local"
+            },
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', `Use this tool to find restaurants, cafes, or hotels in a specific city. You MUST provide a search query like 'best Italian restaurant in Rome' or 'hotels near Times Square'. Return the top-rated places, their star ratings, and addresses`, 'string') }}"
+            },
+            {
+              "name": "api_key",
+              "value": "d102bfd4602502177475978f5d709123754ee328d3167df9ab40d0a1d8dfa748"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        144,
+        1104
+      ],
+      "id": "4a36f69e-2bd0-4373-9ede-d4012c98a9a5",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        -64
+      ],
+      "id": "74df31af-114a-4706-a51d-9dbceb279eb1",
+      "name": "Telegram Trigger",
+      "webhookId": "f3c6ca82-188b-4b57-91bf-46fd630c0ef8",
+      "credentials": {
+        "telegramApi": {
+          "id": "fnJd4AMbxl7I7jja",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        -64
+      ],
+      "id": "61a60d37-752b-41bd-a08e-8fa756c5273d",
+      "name": "Send a text message",
+      "webhookId": "f9ed6edf-fcce-4afe-9ffe-9952564ecb35",
+      "credentials": {
+        "telegramApi": {
+          "id": "fnJd4AMbxl7I7jja",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        1936
+      ],
+      "id": "8c4ec8fe-bc05-41fe-a89a-d0afeafcfa9b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Good morning! Please check my Google Calendar for today, check my Gmail for my top 5 unread emails, and search for today's weather in Dhaka. Write a friendly morning briefing. TELEGRAM RULE: Use 100% plain text. No markdown, no asterisks, no bolding.",
+        "options": {
+          "systemMessage": "=You are TABO, my proactive personal assistant. Your job right now is to generate my daily Morning Briefing.\n\nPlease execute the following steps:\n\nCheck my Google Calendar for any events scheduled for today.\n\nCheck my Gmail for my top 5 unread emails and write a short, 1-sentence summary for each.\n\nSearch for today's weather forecast in Dhaka, Bangladesh.\n\nCombine this information into a friendly, easy-to-read morning briefing.\n\nTELEGRAM FORMATTING RULE (CRITICAL):\nYou must reply in 100% plain text. Do absolutely NO markdown formatting. Do not use asterisks (*), bolding (**), italics, or hashtags. If you need to make a list, use standard numbers (1, 2, 3) or regular dashes (-)."
+        }
+      },
+      "id": "4e619fe9-ec8f-4fa9-aa61-463f70fdc081",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        0,
+        1936
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', `Use this tool to fetch the user's top 10 recent, unread, or important emails. Returns email IDs, senders, subjects, and snippets.`, 'number') }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        2288
+      ],
+      "id": "d5dccd22-8f93-4e00-8ac2-3736250b1aca",
+      "name": "Fetch important message in Gmail1",
+      "webhookId": "7534d4d5-2767-403b-b278-8427faede74d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qNelywdjzWGy3M2x",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "sumaiyarahmanliza1488@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sumaiyarahmanliza1488@gmail.com"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ $now.setZone('Asia/Dhaka').startOf('day').toISO() }}",
+          "timeMax": "={{ $now.setZone('Asia/Dhaka').endOf('day').toISO() }}",
+          "fields": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fields', `Use this FIRST to check for existing meetings or classes before suggesting any travel dates.`, 'string') }}",
+          "timeZone": {
+            "__rl": true,
+            "value": "Asia/Dhaka",
+            "mode": "list",
+            "cachedResultName": "Asia/Dhaka"
+          }
+        }
+      },
+      "id": "2af6a0a2-ad6d-4bf2-be76-4cf244a2781b",
+      "name": "Get Calendar Events1",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        2288
+      ],
+      "notesInFlow": false,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fcJQaJkClrWsqAhv",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        816,
+        2288
+      ],
+      "id": "716287c4-0ece-46d5-8b94-ebdba733242d",
+      "name": "SerpAPI1",
+      "credentials": {
+        "serpApi": {
+          "id": "zeTMQqS5W9G2Z3Fl",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=={{ $json.message.chat.id }}"
+      },
+      "id": "48156ce1-203e-4bb9-af96-2cc8901af07d",
+      "name": "Window Buffer Memory1",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        2256
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', '', 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Always sign the email off as from Liza\nUse this to email the user. Always include the total price in BDT, the direct booking link, and the link to the Google Doc you just created.`, 'string') }}",
+        "options": {}
+      },
+      "id": "25586533-47d1-4791-875d-b9ce27bdb225",
+      "name": "Send Email1",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        176,
+        2288
+      ],
+      "webhookId": "7135bc36-026e-402c-b32a-0dcdf4323e85",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qNelywdjzWGy3M2x",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "sumaiyarahmanliza1488@gmail.com",
+          "mode": "list",
+          "cachedResultName": "sumaiyarahmanliza1488@gmail.com"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ $fromAI('time_min', $now.setZone('Asia/Dhaka').startOf('day').toISO()) }}",
+          "timeMax": "={{ $fromAI('time_max', $now.setZone('Asia/Dhaka').endOf('day').toISO()) }}",
+          "fields": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fields', `Use this FIRST to check for existing meetings or classes before suggesting any travel dates.`, 'string') }}",
+          "showDeleted": false
+        }
+      },
+      "id": "5845fd19-8401-4e44-b140-4bd50bc98eae",
+      "name": "Get  Calendar Events ",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.1,
+      "position": [
+        528,
+        2288
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "fcJQaJkClrWsqAhv",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6558849231",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        1936
+      ],
+      "id": "ce7fe4a1-c819-4f2a-a981-879e2a5cc9bb",
+      "name": "Send a text message1",
+      "webhookId": "b4789900-7110-4124-a101-ad04ea5f1d41",
+      "credentials": {
+        "telegramApi": {
+          "id": "fnJd4AMbxl7I7jja",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        2240
+      ],
+      "id": "c9104ea8-b7c0-4150-9806-8e2dba1e5636",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3O4q0C3wv2IPqgKp",
+          "name": "Google Gemini(PaLM) Api account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', '', 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Always sign the email off as from Liza\nUse this to email the user. Always include the total price in BDT, the direct booking link, and the link to the Google Doc you just created.`, 'string') }}",
+        "options": {}
+      },
+      "id": "838fe0ff-7061-42b2-9d5f-f2611a61172a",
+      "name": "Send Email2",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        -1648,
+        608
+      ],
+      "webhookId": "7f57d442-e9a8-4a1b-8c0f-07664caac57a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o0iWf0XIwpbiLQKQ",
+          "name": "Gmail account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        176
+      ],
+      "id": "59e843d9-0b9e-457a-9643-8bcc4b2e994f",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "xiICTHG1UH37OTQE",
+          "name": "Postgres account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to find and read ANY document (CVs, invoices, spreadsheets, etc.). Just provide the name of the person or topic. The tool will automatically find the file on Google Drive, identify if it is a PDF or Excel, and read the contents for you.",
+        "workflowId": {
+          "__rl": true,
+          "value": "PeG6uoM4cNkZn4wR",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/PeG6uoM4cNkZn4wR",
+          "cachedResultName": "TABO_File_Reader [liza]"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('file_name', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "file_name"
+          ],
+          "schema": [
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        1104
+      ],
+      "id": "324bce40-b341-418c-b5a4-cd8a52141093",
+      "name": "Call 'TABO_File_Reader [liza]'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Calendar Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Calendar Events": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get  Calendar Events 1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch important message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trash a thread in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders in Google Drive": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch important message in Gmail1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Calendar Events1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get  Calendar Events ": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'TABO_File_Reader [liza]'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "62f46f89-f96d-4151-afad-ae3ca3241341",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9fdfd304ff5a3cc018025d1fd0fa74bfce4e4115d5e3be6de481873f938aaa13"
+  },
+  "id": "0x1Yt5B0l4WN67rC",
+  "tags": []
+}
